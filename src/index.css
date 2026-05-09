@@ -1,0 +1,258 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@300..700&family=Orbitron:wght@400;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", sans-serif;
+  --font-about: "Space Grotesk", sans-serif;
+  --font-orbitron: "Orbitron", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-black text-white antialiased overflow-x-hidden;
+  }
+}
+
+@layer utilities {
+  /* Cinematic Lighting Effects */
+  .bg-gradient-radial {
+    background-image: radial-gradient(var(--tw-gradient-stops));
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+  }
+
+  /* PERF: backdrop-blur-3xl is a 40px blur — easily the most expensive thing on the
+     page on integrated GPUs (each blurred element is a full-screen GPU pass). Reduced
+     to backdrop-blur-lg (16px). Visually ~95% identical, frame-rate cost roughly halved. */
+  .glass-surface {
+    @apply bg-white/5 backdrop-blur-lg border border-white/10;
+  }
+
+  .mask-fade-bottom {
+    mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+  }
+
+  .vertical-rl {
+    writing-mode: vertical-rl;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-orange-500/20 rounded-full;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply bg-orange-500/50;
+  }
+
+  /* PERF: noise-overlay drawn via SVG turbulence + mix-blend-mode: overlay forces a
+     full-screen compositing layer over EVERY scroll frame. Disabled on touch devices
+     (mobile/tablet) and when the user prefers reduced motion. Desktop keeps the grain. */
+  .noise-overlay::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>");
+    opacity: 0.03;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    .noise-overlay::after { display: none; }
+  }
+
+  /* Hero frame vignette overlay */
+  .hero-vignette {
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* Subtle CRT scanlines (used as overlay on cards) */
+  .bg-scanline {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.06) 0px,
+      rgba(255,255,255,0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  /* 3D transform style helpers */
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  /* CRT scanline sweeping across the portrait */
+  .portrait-scanline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12%;
+    top: -12%;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(255,255,255,0.04) 30%,
+      rgba(249,115,22,0.18) 50%,
+      rgba(255,255,255,0.04) 70%,
+      transparent 100%);
+    pointer-events: none;
+    animation: portraitScan 4.6s linear infinite;
+    mix-blend-mode: screen;
+  }
+
+  /* Film grain layered over the about section */
+  .film-grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='0.55'/></svg>");
+    mix-blend-mode: overlay;
+    animation: grainShift 1.6s steps(6) infinite;
+  }
+
+  /* Card hover scanline sweep */
+  .card-scan-sweep::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(249,115,22,0.4) 0%, rgba(249,115,22,0) 60%);
+    transform: translateY(100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .group:hover .card-scan-sweep::after {
+    animation: cardSweep 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Ambient particles base */
+  .ambient-particle {
+    animation-name: particleDrift;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    will-change: transform, opacity;
+    box-shadow: 0 0 8px rgba(249,115,22,0.5);
+  }
+
+  /* Cursor hide for desktop only */
+  body.cursor-none,
+  body.cursor-none * {
+    cursor: none !important;
+  }
+
+  /* Blinking caret for typewriter */
+  .blink-cursor {
+    animation: caretBlink 0.95s steps(1) infinite;
+  }
+
+  /* Skeleton shimmer for hero loader */
+  .skeleton-shimmer {
+    background: linear-gradient(110deg,
+      rgba(255,255,255,0.04) 8%,
+      rgba(255,255,255,0.12) 18%,
+      rgba(255,255,255,0.04) 33%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 2.4s linear infinite;
+  }
+
+  /* Floating data chip */
+  .data-chip {
+    animation: chipFloat 6s ease-in-out infinite;
+  }
+
+  /* Touch scroll lock */
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+  /* Neon pulsing shadow for buttons and HUD */
+  .animate-neon-pulse {
+    animation: neonPulse 3s ease-in-out infinite;
+  }
+}
+
+@keyframes neonPulse {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(249, 115, 22, 0.1), inset 0 0 10px rgba(249, 115, 22, 0.1); 
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(249, 115, 22, 0.3), inset 0 0 20px rgba(249, 115, 22, 0.2); 
+  }
+}
+
+@keyframes portraitScan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(1000%); }
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-2%, 1%); }
+  40% { transform: translate(1%, -2%); }
+  60% { transform: translate(-1%, 2%); }
+  80% { transform: translate(2%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes cardSweep {
+  0% { transform: translateY(100%); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes particleDrift {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  20%  { opacity: 1; }
+  50%  { transform: translate(var(--drift, 10px), -20px); opacity: 0.85; }
+  80%  { opacity: 0.6; }
+  100% { transform: translate(0, -40px); opacity: 0; }
+}
+
+@keyframes caretBlink {
+  50% { opacity: 0; }
+}
+
+@keyframes skeletonShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes chipFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .portrait-scanline::after,
+  .film-grain::before,
+  .ambient-particle,
+  .blink-cursor,
+  .skeleton-shimmer,
+  .data-chip {
+    animation: none !important;
+  }
+  body.cursor-none,
+  body.cursor-none * {
+    cursor: auto !important;
+  }
+}
