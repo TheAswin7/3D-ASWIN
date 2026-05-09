@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
 import { Github, Linkedin, Mail, ExternalLink } from "lucide-react";
 // VISIBILITY FIX: GSAP ScrollTrigger removed. Per CLAUDE.md, the previous ScrollTrigger pin
 // stack duplicated each section's `position: sticky; top: 0; h-screen` inner pin and forced
@@ -26,35 +26,6 @@ const navLinks = [
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' }
 ];
-
-// Rotating role subtitle for the Hero. Cycles through HERO_ROLES every 2 seconds with
-// a soft fade/slide. Uses AnimatePresence with `mode="wait"` so the leaving role finishes
-// fading before the new one slides in — no overlap, no layout jump.
-const HERO_ROLES = ["AI Enthusiast", "Web Developer", "Software Engineer", "Vision Engineer"] as const;
-
-function RotatingRole() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % HERO_ROLES.length), 2000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span className="relative inline-block min-w-[14ch] md:min-w-[18ch] align-middle">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={HERO_ROLES[i]}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="block"
-        >
-          {HERO_ROLES[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
 
 // PERF: Hero scrubber rewritten. The previous version mounted 144 <FrameDisplay/>
 // components (= 144 <img> tags + 144 motion.divs + 144 useTransform subscriptions)
@@ -175,96 +146,27 @@ export default function App() {
     offset: ["start end", "end start"]
   });
 
-  // Timeline content — Education → Projects → Research → Achievements → Certifications → Roles.
-  // Each card carries a `type` so the UI can render a coloured category badge at the top.
   const experiences = [
     {
-      type: "EDUCATION",
-      year: "2023–27",
-      role: "B.E. Computer Science Engineering",
-      company: "University College of Engineering, Nagercoil",
-      desc: "Maintaining a CGPA of 8.12/10 across core computer-science subjects while building real-time computer vision systems and gesture-driven applications outside the curriculum.",
-      tags: ["CGPA 8.12", "CS Engineering", "Coursework"]
-    },
-    {
-      type: "EDUCATION",
-      year: "2021–23",
-      role: "Higher Secondary Certificate",
-      company: "Arunachala School, Vellichanthai",
-      desc: "Completed Higher Secondary education with a 90% aggregate, with strong foundations in mathematics and physics.",
-      tags: ["HSC", "90%", "Math / Physics"]
-    },
-    {
-      type: "PROJECT",
       year: "2024",
-      role: "AI Hand Drawing",
-      company: "Computer Vision Build",
-      desc: "Touchless drawing application using MediaPipe Hands and OpenCV — gesture-based draw, erase and colour controls sustaining 30+ FPS on consumer hardware.",
-      tags: ["MediaPipe", "OpenCV", "Real-time"]
+      role: "Research Presenter",
+      company: "ICRTAC 2024",
+      desc: "Presented research on 'Machine Learning and Deep Learning techniques for cancer diagnosis' at an international conference.",
+      tags: ["ML", "DL", "Research"]
     },
     {
-      type: "PROJECT",
-      year: "2024",
-      role: "TwinPe — Offline Payments Prototype",
-      company: "36-Hour Hackathon",
-      desc: "Designed an offline-first peer-to-peer payment workflow with queue-based synchronisation and local encryption — shipped a working prototype inside a 36-hour hackathon.",
-      tags: ["P2P", "Encryption", "Hackathon"]
-    },
-    {
-      type: "PROJECT",
-      year: "2023",
-      role: "Portfolio Website",
-      company: "GitHub Pages Deploy",
-      desc: "Developed and deployed a responsive personal portfolio in vanilla HTML, CSS and JavaScript on GitHub Pages with full cross-device compatibility.",
-      tags: ["HTML", "CSS", "JS"]
-    },
-    {
-      type: "RESEARCH",
-      year: "2024",
-      role: "ICRTAC 2024 — Research Presenter",
-      company: "International Conference",
-      desc: "Presented research on Machine Learning and Deep Learning techniques for cancer diagnosis — comparative analysis of CNN, SVM and ensemble models against standard evaluation metrics.",
-      tags: ["ML / DL", "CNN · SVM", "Conference"]
-    },
-    {
-      type: "ACHIEVEMENT",
-      year: "2025",
-      role: "Yukthi CTF 2.0",
-      company: "Cybersecurity Competition",
-      desc: "Solved 15+ cybersecurity challenges spanning cryptography, web exploitation and vulnerability analysis.",
-      tags: ["Crypto", "CTF", "15+ flags"]
-    },
-    {
-      type: "ACHIEVEMENT",
-      year: "2025",
-      role: "Mathletics — 2nd Place",
-      company: "200+ Participants",
-      desc: "Placed second among 200+ participants in the Mathletics competition, demonstrating analytical and problem-solving strength under time pressure.",
-      tags: ["Mathletics", "2nd place", "Top 1%"]
-    },
-    {
-      type: "ACHIEVEMENT",
-      year: "2024",
-      role: "Cyber Safety Innovation",
-      company: "Kanniyakumari District Police × StartupTN",
-      desc: "Recognised by the Kanniyakumari District Police and StartupTN for cyber-safety innovation work.",
-      tags: ["Recognition", "Cyber Safety", "StartupTN"]
-    },
-    {
-      type: "CERTIFICATION",
-      year: "Ongoing",
-      role: "Certifications",
-      company: "NPTEL · IIT Bombay · ALO Info-Tech",
-      desc: "Python for Data Science (NPTEL — Score 77/100); e-Yantra Robotics Workshop (IIT Bombay); Prompt Engineering (ALO Info-Tech).",
-      tags: ["NPTEL 77/100", "IIT Bombay", "Prompt Eng"]
-    },
-    {
-      type: "ROLE",
       year: "2024",
       role: "Graphic Designer",
       company: "UCEN E-Magazine",
-      desc: "Produced 20+ layouts and publication graphics for the college's official digital magazine, owning visual identity and design system across issues.",
-      tags: ["Design", "20+ layouts", "Visual ID"]
+      desc: "Produced 20+ layouts and publication graphics for the college's official digital magazine, managing visual identity.",
+      tags: ["Design", "Graphics", "UI"]
+    },
+    {
+      year: "2023-27",
+      role: "B.E. Computer Science",
+      company: "University Col. of Eng.",
+      desc: "Maintaining a CGPA of 8.12/10 while building real-time computer vision systems and gesture-driven apps.",
+      tags: ["DSA", "Computer Vision", "Python"]
     }
   ];
 
@@ -290,12 +192,10 @@ export default function App() {
     offset: ["start end", "end start"]
   });
 
-  // 3D carousel transforms — restored. Rotates 0→270° instead of 0→360° so the same
-  // card never returns to centre stage twice (avoids the "duplicate" feel). Opacity
-  // ramps stay narrow so empty pinned scroll at the edges is minimal.
-  const rotationY = useTransform(projectsScrollProgress, [0, 1], [0, 270]);
-  const projectsScale = useTransform(projectsScrollProgress, [0, 0.2, 0.8, 1], [0.85, 1, 1, 0.85]);
-  const projectsOpacity = useTransform(projectsScrollProgress, [0.05, 0.15, 0.85, 0.95], [0, 1, 1, 0]);
+  // 3D Carousel Rotation Logic
+  const rotationY = useTransform(projectsScrollProgress, [0, 1], [0, 360]);
+  const projectsScale = useTransform(projectsScrollProgress, [0, 0.2, 0.8, 1], [0.8, 1, 1, 0.8]);
+  const projectsOpacity = useTransform(projectsScrollProgress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
 
   // VISIBILITY FIX: GSAP ScrollTrigger pin block removed. Each section's inner
   // `position: sticky; top: 0; h-screen` already pins content for the section's pinned window.
@@ -484,8 +384,9 @@ export default function App() {
                 className="max-w-7xl w-full"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                    <div className="flex flex-col items-start gap-8">
-                      <div className="overflow-hidden">
+                  <div className="flex flex-col items-start gap-12">
+                    <div className="flex flex-col items-start">
+                      <div className="overflow-hidden mb-2">
                         <motion.h1
                           initial={{ y: "100%", opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
@@ -496,37 +397,35 @@ export default function App() {
                           <span className="text-orange-500 block">ASWIN</span>
                         </motion.h1>
                       </div>
-
                       <motion.div
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1, delay: 0.8 }}
-                        className="flex items-center gap-4"
+                        className="flex items-center gap-4 mb-8"
                       >
-                        <p className="text-base md:text-lg font-orbitron tracking-[0.4em] text-white uppercase font-black text-glow">
-                          <RotatingRole />
-                        </p>
-                      </motion.div>
-
-                      <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, delay: 1.8 }}
-                        className="flex items-center gap-8"
-                      >
-                        <div className="flex gap-4">
-                          <a href="https://github.com" target="_blank" rel="noreferrer" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
-                            <Github size={18} />
-                          </a>
-                          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
-                            <Linkedin size={18} />
-                          </a>
-                          <a href="mailto:aswinr2k6@gmail.com" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
-                            <Mail size={18} />
-                          </a>
-                        </div>
+                        <p className="text-base md:text-lg font-display tracking-[0.4em] text-white/40 uppercase font-black">Vision Engineer</p>
                       </motion.div>
                     </div>
+
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 1, delay: 1.8 }}
+                      className="flex items-center gap-8"
+                    >
+                      <div className="flex gap-4">
+                        <a href="https://github.com" target="_blank" rel="noreferrer" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
+                          <Github size={18} />
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
+                          <Linkedin size={18} />
+                        </a>
+                        <a href="mailto:aswinr2k6@gmail.com" className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center hover:bg-orange-500 hover:text-black hover:border-orange-500 transition-all duration-300">
+                          <Mail size={18} />
+                        </a>
+                      </div>
+                    </motion.div>
+                  </div>
                   <div className="hidden lg:block h-full" />
                 </div>
               </motion.div>
@@ -699,9 +598,7 @@ export default function App() {
       <section
         ref={experienceRef}
         id="experience"
-        // Bumped from 400vh → 600vh: with 11 timeline cards each gets ~33vh of scroll
-        // inside the pinned window — comfortable thumb-flick speed instead of a blur.
-        className="panel relative min-h-[600vh] z-40 bg-[#050505] overflow-hidden"
+        className="panel relative min-h-[400vh] z-40 bg-[#050505] overflow-hidden"
       >
         {/* Architectural Grid Background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:100px_100px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
@@ -778,22 +675,14 @@ export default function App() {
               const isEven = index % 2 === 0;
 
               return (
-                // VISIBILITY FIX: framer-motion's `style={{ y }}` sets `transform: translateY(...)`
-                // inline — that overrode Tailwind's `-translate-y-1/2` centering, leaving every
-                // card pinned to top:50% with no upward offset → bottom half of every card ended
-                // up below the viewport, clipped by the parent's `overflow-hidden`. Split the two:
-                // outer wrapper does the Tailwind centering; inner motion.div owns the animation.
-                <div
-                  key={index}
-                  className={`absolute inset-x-6 md:inset-x-8 top-1/2 -translate-y-1/2 flex ${isEven ? 'justify-start' : 'justify-end'}`}
-                >
                 <motion.div
+                  key={index}
                   style={{
                     y: cardY,
                     opacity: cardOpacity,
                     scale: cardScale
                   }}
-                  className={`flex w-full ${isEven ? 'justify-start' : 'justify-end'}`}
+                  className={`absolute inset-x-6 md:inset-x-8 top-1/2 -translate-y-1/2 flex ${isEven ? 'justify-start' : 'justify-end'}`}
                 >
                   {/* Pulsing Timeline Node */}
                   <motion.div
@@ -805,31 +694,28 @@ export default function App() {
                   />
 
                   <div className="w-full max-w-md p-8 glass-surface rounded-2xl border border-white/5 relative group transition-colors duration-500 hover:border-orange-500/30 overflow-hidden">
-                    {/* Category badge — swaps the old static "Sector_Active" for the
-                        actual type (EDUCATION / PROJECT / RESEARCH / ACHIEVEMENT / etc.)
-                        so the timeline reads as a CV at a glance. */}
-                    <div className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-orange-500/20">
+                    <div className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5">
                         <div className="w-1 h-1 rounded-full bg-orange-500 animate-pulse" />
-                        <span className="text-[8px] font-mono uppercase tracking-[0.18em] text-orange-400 font-bold">{exp.type}</span>
+                        <span className="text-[8px] font-mono uppercase tracking-widest text-white/40">Sector_Active</span>
                     </div>
 
                     <div className={`absolute top-1/2 -translate-y-1/2 ${isEven ? '-right-4' : '-left-4'} w-8 h-[1px] bg-orange-500 hidden md:block`} />
 
                     <div className="space-y-4">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="min-w-0">
+                      <div className="flex justify-between items-start">
+                        <div>
                           <span className="text-[10px] font-mono text-orange-500 uppercase tracking-widest font-bold">{exp.year}</span>
-                          <h3 className="text-xl md:text-2xl font-bold uppercase tracking-tight mt-1 group-hover:text-orange-400 transition-colors leading-tight">{exp.role}</h3>
+                          <h3 className="text-2xl font-bold uppercase tracking-tight mt-1 group-hover:text-orange-400 transition-colors">{exp.role}</h3>
                         </div>
-                        <span className="text-[10px] font-mono opacity-30 mt-2 shrink-0">v.{(experiences.length - index).toString().padStart(2, '0')}</span>
+                        <span className="text-[10px] font-mono opacity-30 mt-2">v.0{experiences.length - index}</span>
                       </div>
 
-                      <p className="text-xs md:text-sm font-bold tracking-widest text-white/40 uppercase">{exp.company}</p>
+                      <p className="text-sm font-bold tracking-widest text-white/40 uppercase mb-4">{exp.company}</p>
                       <p className="text-sm text-white/60 leading-relaxed italic">
                         "{exp.desc}"
                       </p>
 
-                      <div className="flex gap-2 pt-2 flex-wrap">
+                      <div className="flex gap-2 pt-4 flex-wrap">
                         {exp.tags.map(tag => (
                           <span key={tag} className="px-3 py-1 bg-white/5 border border-white/5 rounded-full text-[8px] uppercase tracking-widest font-black text-white/40 group-hover:border-orange-500/20 transition-colors">
                             {tag}
@@ -842,91 +728,57 @@ export default function App() {
                     <div className="absolute inset-0 bg-scanline pointer-events-none opacity-10" />
                   </div>
                 </motion.div>
-                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Projects Section — 3D ROTATABLE CAROUSEL (restored, perf-tuned).
-          PERF NOTES vs the original carousel:
-            • backdrop-blur dropped from cards (was the single biggest GPU cost — every
-              rotating card was a full-screen blur pass). Replaced with solid bg.
-            • Carousel radius reduced 600 → 420 so cards fit the viewport without scaling
-              too far in/out as they rotate (less overdraw on offscreen cards).
-            • `loading="lazy"` + `decoding="async"` on images so the browser doesn't decode
-              all 5 at once on first paint.
-            • `will-change: transform` on the rotating wrapper hints the compositor to
-              promote it to its own layer instead of repainting the whole sticky frame.
-            • Section dropped from 300vh → 250vh (tighter pinned window — 150vh of
-              meaningful scroll instead of 200vh, less time spent in dead space). */}
+      {/* Projects Section.
+          VISIBILITY FIX: outer `<section>` was `flex items-center justify-center` on a 300vh
+          container — that vertically centred the 100vh sticky child, leaving 100vh of empty
+          black above and below the carousel. Removed the flex centering on the outer; sticky
+          child sits at section top and pins for the full ~200vh window.
+          Also removed `initial opacity 0 + whileInView` on the sticky parent (caused
+          intermittent invisibility on Lenis fast-scrolls). */}
       <section
         ref={projectsRef}
         id="projects"
-        className="panel relative min-h-[250vh] z-50 bg-black overflow-hidden"
+        className="panel relative min-h-[300vh] z-50 bg-black overflow-hidden"
       >
-        <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden">
-          <motion.div
+        <div
+          className="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden"
+        >
+          <motion.div 
             style={{ opacity: projectsOpacity }}
-            className="absolute top-20 md:top-24 left-1/2 -translate-x-1/2 text-center z-10 px-6"
+            className="absolute top-24 left-1/2 -translate-x-1/2 text-center z-10"
           >
             <div className="flex items-center justify-center gap-4 mb-4">
               <div className="h-[1px] w-8 bg-orange-500" />
               <span className="text-[10px] font-mono tracking-[0.4em] uppercase text-orange-400">Vault_03</span>
               <div className="h-[1px] w-8 bg-orange-500" />
             </div>
-            <h2 className="text-4xl md:text-6xl font-display uppercase tracking-tighter">
-              Engineered{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-white/20">Solutions</span>
-            </h2>
-            <p className="mt-3 text-[10px] md:text-xs font-mono uppercase tracking-[0.3em] text-white/40">
-              Scroll to rotate · Hover to focus
-            </p>
+            <h2 className="text-4xl md:text-6xl font-display uppercase tracking-tighter">Engineered <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-white/20">Solutions</span></h2>
           </motion.div>
 
-          <div className="relative w-full h-[520px] flex items-center justify-center [perspective:1800px]">
-            <motion.div
-              style={{
-                rotateY: rotationY,
-                scale: projectsScale,
-                opacity: projectsOpacity,
-                transformStyle: "preserve-3d",
-                willChange: "transform"
-              }}
-              className="relative w-full h-full flex items-center justify-center"
+          <div className="relative w-full h-[600px] flex items-center justify-center [perspective:2000px]">
+            <motion.div 
+              style={{ rotateY: rotationY, scale: projectsScale, opacity: projectsOpacity, transformStyle: "preserve-3d" }} 
+              className="relative w-full h-full flex items-center justify-center transition-all duration-300 ease-linear"
             >
               {projects.map((project, index) => {
                 const angle = (index / projects.length) * 360;
-                const radius = 420; // PERF: was 600 — keeps front cards in viewport
+                const radius = 600;
                 return (
-                  <div
-                    key={project.id}
-                    style={{
-                      position: 'absolute',
-                      transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-                      transformStyle: "preserve-3d",
-                      backfaceVisibility: "hidden"
-                    }}
-                    className="w-[260px] md:w-[380px] aspect-[4/3] group"
-                  >
-                    {/* PERF: bg-black/60 + border replaces glass-surface (backdrop-blur is
-                        ~3× the cost of solid bg on rotating elements). */}
-                    <div className="relative w-full h-full bg-black/60 rounded-3xl border border-white/10 overflow-hidden shadow-2xl transition-colors duration-500 group-hover:border-orange-500/50">
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 transition-[filter] duration-700"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent p-8 flex flex-col justify-end gap-3 z-20">
+                  <div key={project.id} style={{ position: 'absolute', transform: `rotateY(${angle}deg) translateZ(${radius}px)`, transformStyle: "preserve-3d" }} className="w-[300px] md:w-[450px] aspect-[4/3] group">
+                    <div className="relative w-full h-full glass-surface rounded-3xl border border-white/10 overflow-hidden shadow-2xl transition-all duration-700 group-hover:border-orange-500/50">
+                      <img src={project.image} alt={project.title} className="absolute inset-0 w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 transition-all duration-700" referrerPolicy="no-referrer" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent p-10 flex flex-col justify-end gap-3 z-20">
                         <span className="text-[10px] font-mono text-orange-500 uppercase tracking-[0.4em] font-black">PROJ_{project.id}</span>
-                        <h3 className="text-xl md:text-2xl font-bold uppercase tracking-widest">{project.title}</h3>
-                        <div className="flex items-center gap-3 text-white/55 text-[10px] uppercase tracking-[0.18em] font-medium">
+                        <h3 className="text-2xl md:text-3xl font-bold uppercase tracking-widest">{project.title}</h3>
+                        <div className="flex items-center gap-4 text-white/50 text-[11px] uppercase tracking-widest font-medium">
                           <span>{project.category}</span>
-                          <span className="w-1 h-1 rounded-full bg-white/30" />
+                          <div className="w-1 h-1 rounded-full bg-white/20" />
                           <span>{project.tech}</span>
                         </div>
                       </div>

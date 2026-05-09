@@ -605,23 +605,18 @@ const SolarSystemTech = forwardRef<HTMLElement>((_, ref) => {
                   makeDefault
               />
 
-              {/* CRASH FIX: EffectComposer was placed OUTSIDE <Suspense> with `multisampling={8}`
-                  and an invalid `disableNormalPass` prop. Once the composer mounted before the
-                  scene's render targets were ready, postprocessing called addPass() against a
-                  null normal-pass and threw "Cannot read properties of null (reading 'alpha')".
-                  Moving it inside Suspense, dropping the typo, and using multisampling={0}
-                  (the original value) restores rendering. Visuals unchanged. */}
-              <EffectComposer multisampling={0} enableNormalPass={false}>
-                <Bloom
-                  intensity={1.0}
-                  luminanceThreshold={0.2}
-                  luminanceSmoothing={0.9}
-                  height={300}
-                />
-                <Noise opacity={0.02} />
-                <Vignette eskil={false} offset={0.1} darkness={0.8} />
-              </EffectComposer>
             </Suspense>
+
+            <EffectComposer multisampling={8} disableNormalPass>
+              <Bloom 
+                intensity={1.0} 
+                luminanceThreshold={0.2} 
+                luminanceSmoothing={0.9} 
+                height={300} 
+              />
+              <Noise opacity={0.02} />
+              <Vignette eskil={false} offset={0.1} darkness={0.8} />
+            </EffectComposer>
           </Canvas>
         </motion.div>
 
